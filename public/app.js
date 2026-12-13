@@ -170,13 +170,15 @@ function rita(w, h) {
 
 /* ---------- uppgiftsflöde ---------- */
 function blanda(alts) {
+  /* Inkomst / Utgift keep their places, so the buttons do not swap between questions */
+  if (alts.length === 2) return alts.slice();
   const a = alts.slice();
   for (let i = a.length - 1; i > 0; i -= 1) {
     const j = Math.floor(Math.random() * (i + 1));
     const t = a[i]; a[i] = a[j]; a[j] = t;
   }
-  const first = alts.findIndex(function (x) { return x.ratt; });
-  if (a[0] && a[0].ratt && first === 0 && a[1] && !a[1].ratt) a.push(a.shift());
+  /* a plain shuffle: the old rule moved a right answer away from the first place,
+     so in level 2 (where it is listed first) the first button was never right */
   return a;
 }
 
@@ -232,9 +234,12 @@ function startaNiva(nr, tyst) {
   skicka('level', nr + 1);
   $('#nivaKnapp').textContent = niva().namn;
   $('#ruta').hidden = true;
+  /* a level played again counts from zero, so the total never passes 15 */
+  S.stjarnor[nr] = 0;
   $('#stjarnText').textContent = S.stjarnor[nr];
-  startaBild(tyst);
-  if (!tyst) tala(niva().intro);
+  startaBild(true);
+  /* the level's intro first, then its first question */
+  if (!tyst) { tala(niva().intro); tala(D.fraga(uppgift())); }
 }
 
 function svara(idx) {
@@ -317,9 +322,9 @@ function starta() {
   $('#startskarm').hidden = true;
   $('#hud').hidden = false;
   $('#spel').hidden = false;
+  tala(D.FRASER.start);
   startaNiva(0);
   layout();
-  tala(D.FRASER.start);
   skicka('round_start');
 }
 
